@@ -1,4 +1,4 @@
-import { CategoryIcon, NewNotice } from "../../components/NoticeVisuals";
+import { NewNotice } from "../../components/NoticeVisuals";
 import Deadline from "../../components/Deadline";
 import ChoiceSwitch from "../../components/ChoiceSwitch";
 import { useState } from "react";
