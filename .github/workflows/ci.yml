@@ -75,3 +75,52 @@ jobs:
       - run: node scripts/test-browser.mjs --built
         env:
           PORTAL_PHP: php
+
+  deploy:
+    name: Deploy SarkariLinks frontend
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [extraction, frontend, backend, browser]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Build frontend
+        working-directory: frontend
+        run: |
+          npm ci
+          npm ci --prefix ..
+          node ../scripts/setup-browser-tools.mjs
+          npm run build
+
+      - name: Install rsync
+        run: sudo apt-get update && sudo apt-get install -y rsync
+
+      - name: Configure SSH
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/github_actions
+          chmod 600 ~/.ssh/github_actions
+          ssh-keyscan -H "$EC2_HOST" >> ~/.ssh/known_hosts
+
+      - name: Deploy frontend
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_USER: ${{ secrets.EC2_USER }}
+        run: |
+          rsync -az \
+            -e "ssh -i ~/.ssh/github_actions" \
+            frontend/dist/ \
+            "$EC2_USER@$EC2_HOST:/var/www/sarkarilinks/"
+
+          ssh -i ~/.ssh/github_actions "$EC2_USER@$EC2_HOST" \
+            'test -s /var/www/sarkarilinks/index.html && echo "Frontend deployment successful"'
