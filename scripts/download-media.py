@@ -10,12 +10,11 @@ from urllib.parse import urlsplit
 
 import yt_dlp
 
-ALLOWED_HOSTS = {'youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtu.be', 'instagram.com', 'www.instagram.com', 'facebook.com', 'www.facebook.com', 'm.facebook.com', 'fb.watch'}
 MAX_BYTES = 50 * 1024 * 1024
 
 def validate_url(url):
     parsed = urlsplit(url)
-    if parsed.scheme != 'https' or parsed.hostname not in ALLOWED_HOSTS or parsed.username or parsed.password or parsed.port not in (None, 443):
+    if parsed.scheme != 'https' or not parsed.hostname or parsed.username or parsed.password or parsed.port not in (None, 443):
         raise ValueError('Unsupported URL')
 
 def public_address(value):
@@ -56,14 +55,15 @@ def download(url, kind, output, ffmpeg):
             raise ValueError('Download exceeds limit')
     options = {
         'quiet': True, 'no_warnings': True, 'logger': QuietLogger(), 'noplaylist': True,
-        'allowed_extractors': ['youtube', 'instagram', 'facebook'], 'proxy': '',
+        'proxy': '',
         'socket_timeout': 15, 'retries': 1, 'fragment_retries': 1, 'concurrent_fragment_downloads': 1,
         'max_filesize': MAX_BYTES, 'progress_hooks': [limit], 'ffmpeg_location': ffmpeg,
         'fixup': 'never', 'hls_prefer_native': True,
         'external_downloader': {'default': 'native'},
         'outtmpl': str(output / 'media.%(ext)s'), 'restrictfilenames': True,
         'js_runtimes': {'node': {}}, 'remote_components': set(),
-        'format': 'bestaudio[filesize<=?52428800]/best[filesize<=?52428800]' if kind == 'audio' else 'best[height<=720][ext=mp4][filesize<=?52428800]/best[height<=720][filesize<=?52428800]',
+        'format': 'bestaudio[filesize<=?52428800]/best[filesize<=?52428800]' if kind == 'audio' else 'best[height<=720][ext=mp4][filesize<=?52428800]/bestvideo[height<=720][ext=mp4][filesize<=?40000000]+bestaudio[ext=m4a][filesize<=?12428800]/bestvideo[height<=720][filesize<=?40000000]+bestaudio[filesize<=?12428800]/best[height<=720][filesize<=?52428800]',
+        'merge_output_format': 'mp4' if kind == 'video' else None,
     }
     with yt_dlp.YoutubeDL(options) as downloader:
         info = downloader.extract_info(url, download=False)
@@ -89,6 +89,6 @@ if __name__ == '__main__':
     try:
         destination = Path(sys.argv[3]).resolve(strict=True)
         print(json.dumps(download(sys.argv[1], sys.argv[2], destination, sys.argv[4])))
-    except Exception:
-        print(json.dumps({'error': 'source_unavailable'}))
+    except Exception as exc:
+        print(json.dumps({'error': 'source_unavailable', 'detail': str(exc)[:300]}))
         sys.exit(1)

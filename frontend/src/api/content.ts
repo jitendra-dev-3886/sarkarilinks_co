@@ -7,6 +7,7 @@ export const categories = [
   ['admissions', 'Admissions', 'Find admission notices and application dates'],
   ['certificate-verification', 'Certificate Verification', 'Find official verification notices and instructions'],
   ['schemes', 'Government schemes', 'Explore citizen benefits'],
+  ['scholarships', 'Scholarships', 'Find government scholarships and financial aid'],
 ] as const;
 
 export interface Content {

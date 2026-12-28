@@ -21,8 +21,7 @@ class MediaController extends Controller
         abort_unless(DB::table('portal_tools')->where('slug', 'media-downloader')->where('enabled', true)->exists(), 404);
         $input = $request->validate(['url' => ['required', 'url:https', 'max:2048'], 'format' => ['required', Rule::in(['video', 'audio'])], 'permission' => ['accepted']]);
         $url = parse_url($input['url']);
-        $hosts = ['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtu.be', 'instagram.com', 'www.instagram.com', 'facebook.com', 'www.facebook.com', 'm.facebook.com', 'fb.watch'];
-        abort_unless(in_array(strtolower($url['host'] ?? ''), $hosts, true) && ! isset($url['user']) && ! isset($url['pass']) && (! isset($url['port']) || $url['port'] === 443), 422, 'Use a public YouTube, Instagram or Facebook video link.');
+        abort_unless(! empty($url['host']) && ! isset($url['user']) && ! isset($url['pass']) && (! isset($url['port']) || $url['port'] === 443), 422, 'Use a valid public HTTPS video or audio link.');
         abort_unless(is_file(config('media.python')), 503, 'The media worker is not installed on this server.');
         $id = DB::transaction(function () use ($request, $input) {
             DB::table('users')->where('id', $request->user()->id)->lockForUpdate()->first();

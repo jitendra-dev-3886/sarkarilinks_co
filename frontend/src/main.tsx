@@ -40,3 +40,5 @@ import './features/admin/site-information.css';
 import './components/mobile-app.css';
 
 import './components/deadline.css';
+
+import './revamp.css';

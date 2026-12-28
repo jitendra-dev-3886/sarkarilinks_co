@@ -33,7 +33,8 @@ class DownloadMedia implements ShouldQueue
             $process->run();
             $result = json_decode($process->getOutput(), true);
             if (! $process->isSuccessful() || empty($result['filename']) || basename($result['filename']) !== $result['filename']) {
-                throw new \RuntimeException('Source unavailable.');
+                $detail = ! empty($result['detail']) ? ' ('.mb_substr((string) $result['detail'], 0, 220).')' : '';
+                throw new \RuntimeException('Source unavailable'.$detail);
             }
             $path = $relative.'/'.$result['filename'];
             if (! Storage::disk('local')->exists($path) || Storage::disk('local')->size($path) > 52428800) {
@@ -48,6 +49,7 @@ class DownloadMedia implements ShouldQueue
     public function failed(?Throwable $exception): void
     {
         Storage::disk('local')->deleteDirectory('media-downloads/'.$this->downloadId);
-        DB::table('media_downloads')->where('id', $this->downloadId)->whereIn('status', ['queued', 'processing'])->update(['status' => 'failed', 'error' => 'The source could not provide this download. It may require sign-in, restrict downloads, be unavailable, or exceed the 10-minute / 50 MB limit. Try another public video link.', 'updated_at' => now()]);
+        $reason = $exception ? ' '.mb_substr($exception->getMessage(), 0, 240) : '';
+        DB::table('media_downloads')->where('id', $this->downloadId)->whereIn('status', ['queued', 'processing'])->update(['status' => 'failed', 'error' => 'The source could not provide this download. It may require sign-in, restrict downloads, be unavailable, or exceed the 10-minute / 50 MB limit.'.$reason, 'updated_at' => now()]);
     }
 }

@@ -19,10 +19,39 @@ export function TermFields({ selected = [], locale = 'en' }: { selected?: number
 }
 export function Taxonomy() {
   const [locale, setLocale] = useState('en');
+  const [editing, setEditing] = useState<Term | null>(null);
+  const [taxonomy, setTaxonomy] = useState('state');
+  const [label, setLabel] = useState('');
+  const [slug, setSlug] = useState('');
   const query = useQuery({ queryKey: ['terms', locale], queryFn: () => getJson<{ data: Term[] }>(`/terms?locale=${locale}`) });
   const client = useQueryClient();
-  const save = useMutation({ mutationFn: (body: unknown) => staffApi('/admin/terms', 'POST', body), onSuccess: () => { void client.invalidateQueries({ queryKey: ['terms'] }); } });
-  return <section className="panel admin-panel"><h2>Taxonomy &amp; search filters</h2><p>Create a filter, or use an existing slug to update its label. Changes are audited.</p><form className="content-editor" onSubmit={event => { event.preventDefault(); save.mutate(Object.fromEntries(new FormData(event.currentTarget))); }}><div className="form-grid"><label>Taxonomy<select name="taxonomy">{['state', 'qualification', 'department', 'category'].map(value => <option key={value}>{value}</option>)}</select></label><ChoiceSwitch label="Language" value={locale} onChange={value => setLocale(value)} name="locale" options={[["en", "English"], ["hi", "Hindi"]]} /><label>Label<input name="label" required maxLength={255} /></label><label>Slug<input name="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" maxLength={100} /></label></div><button disabled={save.isPending}>Save filter</button></form>{save.error && <p role="alert" className="admin-error">{save.error.message}</p>}{save.isSuccess && <p role="status" className="admin-success">Filter saved.</p>}<div className="permission-grid">{['state', 'qualification', 'department', 'category'].map(group => <article key={group}><h3>{group}</h3>{query.data?.data.filter(term => term.taxonomy === group).map(term => <p key={term.id}><strong>{term.label}</strong><small> · {term.slug}</small></p>)}</article>)}</div></section>;
+  function resetEditor() { setEditing(null); setLabel(''); setSlug(''); }
+  const save = useMutation({
+    mutationFn: (body: unknown) => staffApi('/admin/terms', 'POST', body),
+    onSuccess: async () => { resetEditor(); await client.invalidateQueries({ queryKey: ['terms'] }); },
+  });
+  return <section className="panel admin-panel">
+    <h2>Taxonomy &amp; search filters</h2>
+    <p>Create a filter or select Edit to change an existing label. Changes are audited.</p>
+    <form className="content-editor" onSubmit={event => { event.preventDefault(); save.mutate({ taxonomy, locale, label, slug }); }}>
+      <h3>{editing ? `Edit filter: ${editing.label}` : 'Create filter'}</h3>
+      <fieldset disabled={save.isPending}>
+        <div className="form-grid">
+          <label>Taxonomy<select name="taxonomy" value={taxonomy} disabled={!!editing} onChange={event => setTaxonomy(event.target.value)}>{['state', 'qualification', 'department', 'category'].map(value => <option key={value}>{value}</option>)}</select></label>
+          <ChoiceSwitch label="Language" value={locale} disabled={!!editing} onChange={value => { setLocale(value); resetEditor(); save.reset(); }} name="locale" options={[["en", "English"], ["hi", "Hindi"]]} />
+          <label>Label<input name="label" required maxLength={255} value={label} onChange={event => setLabel(event.target.value)} /></label>
+          <label>Slug<input name="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" maxLength={100} value={slug} readOnly={!!editing} onChange={event => setSlug(event.target.value)} /></label>
+        </div>
+        {editing && <p>The slug, taxonomy and language stay fixed so existing notice filters keep working.</p>}
+        <div className="row-actions"><button disabled={save.isPending}>{editing ? 'Save changes' : 'Save filter'}</button>{editing && <button type="button" className="secondary" onClick={() => { resetEditor(); save.reset(); }}>Cancel edit</button>}</div>
+      </fieldset>
+    </form>
+    {save.error && <p role="alert" className="admin-error">{save.error.message}</p>}
+    {save.isSuccess && <p role="status" className="admin-success">Filter saved.</p>}
+    {query.isPending && <p role="status">Loading filters...</p>}
+    {query.error && <p role="alert" className="admin-error">{query.error.message}</p>}
+    <div className="permission-grid">{['state', 'qualification', 'department', 'category'].map(group => <article key={group}><h3>{group}</h3>{query.data?.data.filter(term => term.taxonomy === group).map(term => <p key={term.id}><strong>{term.label}</strong><small> / {term.slug}</small> <button type="button" className="secondary" aria-label={`Edit ${term.label}`} disabled={save.isPending} onClick={() => { save.reset(); setEditing(term); setTaxonomy(term.taxonomy); setLabel(term.label); setSlug(term.slug); }}>Edit</button></p>)}</article>)}</div>
+  </section>;
 }
 export function Operations() {
   const query = useQuery({ queryKey: ['operations'], queryFn: () => staffApi<{ data: { imports: Record<string, number>; failed_jobs: number; scheduled_content: number; checked_at: string } }>('/admin/operations'), refetchInterval: 15000 });

@@ -3,7 +3,7 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import { informationLinks } from '../features/pages/SitePages';
 import Brand from './Brand';
 import { useMemberSession } from '../features/account/Account';
-const navigation = [['/', 'Home'], ['/jobs', 'Latest jobs'], ['/results', 'Results'], ['/admit-cards', 'Admit cards'], ['/answer-keys', 'Answer keys'], ['/syllabus', 'Syllabus'], ['/admissions', 'Admissions'], ['/tools', 'Application tools']];
+const navigation = [['/', 'Home'], ['/jobs', 'Latest jobs'], ['/results', 'Results'], ['/admit-cards', 'Admit cards'], ['/answer-keys', 'Answer keys'], ['/syllabus', 'Syllabus'], ['/admissions', 'Admissions'], ['/schemes', 'Govt schemes'], ['/scholarships', 'Scholarships'], ['/tools', 'Application tools']];
 export function Header() {
   const [menu, setMenu] = useState(false), session = useMemberSession(), location = useLocation();
   useEffect(() => setMenu(false), [location.pathname]);

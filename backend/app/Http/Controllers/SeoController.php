@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 
 class SeoController extends Controller
 {
-    private const CATEGORIES = ['jobs' => 'Government jobs', 'results' => 'Results', 'admit-cards' => 'Admit cards', 'answer-keys' => 'Answer keys', 'syllabus' => 'Syllabus', 'schemes' => 'Government schemes', 'admissions' => 'Admissions', 'certificate-verification' => 'Certificate Verification'];
+    private const CATEGORIES = ['jobs' => 'Government jobs', 'results' => 'Results', 'admit-cards' => 'Admit cards', 'answer-keys' => 'Answer keys', 'syllabus' => 'Syllabus', 'schemes' => 'Government schemes', 'admissions' => 'Admissions', 'certificate-verification' => 'Certificate Verification', 'scholarships' => 'Scholarships'];
 
     private function origin(): string
     {
