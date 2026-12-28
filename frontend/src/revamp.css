@@ -122,7 +122,6 @@ body .government-header .brand-lockup small {
 body .government-header nav {
   order: 4;
   flex-basis: 100%;
-  display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
@@ -133,6 +132,12 @@ body .government-header nav {
   box-sizing: border-box;
   background: var(--brand) !important;
   border-radius: 0 !important;
+}
+
+@media (min-width: 768px) {
+  body .government-header nav {
+    display: flex;
+  }
 }
 
 body .government-header nav > a,
@@ -1077,5 +1082,337 @@ body main#main .public-filter-sidebar .filter-chip:hover {
   }
   .sl-spec-table td {
     display: block;
+  }
+}
+
+/* ==========================================================================
+   Complete Mobile-First & Tablet Responsive Safeguards (320px – 1023px)
+   ========================================================================== */
+html,
+body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+/* Wrap long titles and URLs safely everywhere */
+body main#main :is(h1, h2, h3, p, a, li, td, th) {
+  overflow-wrap: break-word;
+}
+
+body main#main a[href^="http"] {
+  overflow-wrap: anywhere;
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .sl-ticker-track,
+  .sl-ticker-badge::before {
+    animation: none !important;
+  }
+  .sl-ticker-links {
+    overflow-x: auto !important;
+  }
+  .sl-ticker-track {
+    padding-left: 0 !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Tablets (768px – 1023px) */
+@media (max-width: 1023px) and (min-width: 768px) {
+  body .government-header .brand {
+    margin-left: 20px;
+  }
+  body .government-header .header-account {
+    margin-right: 20px;
+  }
+  body .government-header nav {
+    padding: 4px 12px !important;
+    gap: 4px;
+  }
+  body .government-header nav > a {
+    padding: 8px 10px;
+    font-size: 0.82rem;
+  }
+  body .sl-quick-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  body .sl-quick-card {
+    padding: 11px 10px;
+    font-size: 0.82rem;
+  }
+}
+
+/* Phones (320px – 767px) — App-grade mobile UI & UX */
+@media (max-width: 767px) {
+  body:has(.mobile-app-navigation) {
+    padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+  }
+
+  body .mobile-app-navigation {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 50;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--line);
+    padding: 4px max(6px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(6px, env(safe-area-inset-left, 0px));
+    box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.08);
+  }
+
+  body .mobile-app-navigation a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-width: 0;
+    min-height: 52px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #475569;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body .mobile-app-navigation svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  body .mobile-app-navigation a[aria-current="page"] {
+    color: var(--brand) !important;
+    background: var(--brand-soft) !important;
+    font-weight: 700 !important;
+  }
+
+  body .mobile-app-navigation a[aria-current="page"] svg {
+    color: var(--accent) !important;
+  }
+
+  /* Single clean 56px sticky header row */
+  body .government-header .new-header-inner {
+    padding: 8px 0 !important;
+    min-height: 56px;
+    gap: 8px;
+  }
+
+  body .government-header .brand {
+    margin-left: max(14px, env(safe-area-inset-left, 0px));
+    min-width: 0;
+  }
+
+  body .government-header .brand-lockup strong {
+    font-size: 1.05rem;
+  }
+
+  body .government-header .brand-lockup small {
+    font-size: 0.64rem;
+    white-space: nowrap;
+  }
+
+  body .government-header .brand-lockup svg {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+  }
+
+  body .government-header .header-account {
+    display: none;
+  }
+
+  body .government-header .new-menu {
+    margin-left: auto;
+    margin-right: max(14px, env(safe-area-inset-right, 0px));
+    min-height: 40px;
+    min-width: 60px;
+    padding: 6px 14px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    border-radius: 999px;
+    border: 1px solid var(--brand-border);
+    background: var(--brand-soft);
+    color: var(--brand);
+  }
+
+  /* Floating compact drawer overlay (never replaces the page) */
+  body .government-header nav {
+    margin: 0 !important;
+    padding: 8px 12px 12px !important;
+    justify-content: flex-start;
+    gap: 2px;
+    background: #ffffff !important;
+    border-bottom: 1px solid var(--line-strong);
+    box-shadow: 0 14px 28px -8px rgba(15, 23, 42, 0.18);
+  }
+
+  body .government-header nav:not(.open) {
+    display: none;
+  }
+
+  body .government-header nav.open {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    max-height: calc(100dvh - 130px - env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+  }
+
+  body .government-header nav > a,
+  body .government-header nav > a:visited {
+    padding: 12px 14px;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    font-size: 0.94rem;
+    font-weight: 600;
+    border-radius: 8px;
+    color: var(--heading) !important;
+    border-bottom: 1px solid var(--soft);
+  }
+
+  body .government-header nav > a:last-child {
+    border-bottom: 0;
+  }
+
+  body .government-header nav > a.active,
+  body .government-header nav > a:hover {
+    background: var(--brand-soft) !important;
+    color: var(--brand) !important;
+  }
+
+  /* Tight mobile main padding */
+  body main#main {
+    padding: 12px max(12px, env(safe-area-inset-right, 0px)) 24px max(12px, env(safe-area-inset-left, 0px)) !important;
+  }
+
+  /* Compact Hero & Search on narrow phones */
+  body .government-home .classic-masthead.notice-desk {
+    padding: 16px 14px !important;
+    border-radius: 12px !important;
+    text-align: left;
+  }
+
+  body .government-home .classic-masthead.notice-desk h1 {
+    font-size: clamp(1.25rem, 5.2vw, 1.55rem);
+  }
+
+  body .government-home .classic-masthead.notice-desk p {
+    font-size: 0.88rem;
+  }
+
+  body .government-home .classic-search {
+    margin: 12px 0 0;
+    width: 100%;
+    max-width: 100%;
+    border-radius: 10px;
+  }
+
+  body .government-home .classic-search input {
+    font-size: 16px;
+    padding: 11px 12px;
+  }
+
+  body .government-home .classic-search button {
+    padding: 0 18px;
+    min-height: 44px;
+  }
+
+  /* Mobile ticker */
+  .sl-ticker {
+    padding: 7px 10px;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  /* 2-col quick cards on phones */
+  body .sl-quick-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: 10px 0;
+  }
+
+  body .sl-quick-card {
+    padding: 12px;
+    font-size: 0.82rem;
+    min-height: 62px;
+    border-radius: 10px;
+  }
+
+  /* Horizontal swipeable chip strips (feels like a native app) */
+  .sl-discovery-row,
+  body .government-organizations {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 10px 12px;
+    gap: 8px;
+    margin: 8px 0;
+  }
+
+  .sl-discovery-row::-webkit-scrollbar,
+  body .government-organizations::-webkit-scrollbar {
+    display: none;
+  }
+
+  .sl-discovery-row strong,
+  body .government-organizations strong {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .sl-discovery-row a,
+  body .government-organizations a {
+    flex-shrink: 0;
+    white-space: nowrap;
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 13px;
+    font-size: 0.8rem;
+  }
+
+  /* Single-column notice cards with clean spacing */
+  body .government-home .classic-columns {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  /* Detail page spacing */
+  .sl-detail {
+    padding: 16px 14px;
+  }
+
+  .sl-detail-cta {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .sl-detail-cta .button {
+    text-align: center;
+    justify-content: center;
+  }
+
+  /* Safe padding so sticky bottom nav never covers footer links */
+  body .government-footer {
+    padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* Extra-small phones (320px – 374px) */
+@media (max-width: 374px) {
+  body .government-header .brand-lockup small {
+    display: none;
+  }
+  body .sl-facts-grid {
+    grid-template-columns: 1fr;
   }
 }

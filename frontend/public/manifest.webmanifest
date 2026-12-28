@@ -1,0 +1,18 @@
+{
+  "name": "SarkariLinks",
+  "short_name": "SarkariLinks",
+  "description": "Government jobs, exam results, admit cards, answer keys, syllabus, scholarships and application tools with official source links.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f4f6f9",
+  "theme_color": "#1a365d",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

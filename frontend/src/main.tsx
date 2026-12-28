@@ -42,3 +42,9 @@ import './components/mobile-app.css';
 import './components/deadline.css';
 
 import './revamp.css';
+
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    void navigator.serviceWorker.register('/sw.js').catch(() => {});
+  });
+}

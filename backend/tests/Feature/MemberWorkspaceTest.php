@@ -137,6 +137,45 @@ class MemberWorkspaceTest extends TestCase
         $this->postJson('/api/v1/account/downloads', ['url' => 'https://youtu.be/test', 'format' => 'audio', 'permission' => true])->assertNotFound();
     }
 
+    public function test_media_downloads_block_ssrf_targets_and_allow_public_urls(): void
+    {
+        Queue::fake();
+        Storage::fake('local');
+        config(['media.python' => PHP_BINARY]);
+
+        $blocked = [
+            'https://127.0.0.1/private',
+            'https://10.0.0.1/video',
+            'https://192.168.1.1/video',
+            'https://[::1]/private',
+            'https://localhost/video',
+        ];
+        foreach ($blocked as $url) {
+            $this->actingAs(User::factory()->create())
+                ->postJson('/api/v1/account/downloads', [
+                    'url' => $url,
+                    'format' => 'video',
+                    'permission' => true,
+                ])->assertUnprocessable();
+        }
+        Queue::assertNothingPushed();
+
+        $allowedOwner = User::factory()->create();
+        $this->actingAs($allowedOwner)
+            ->postJson('/api/v1/account/downloads', [
+                'url' => 'https://www.youtube.com/watch?v=test',
+                'format' => 'video',
+                'permission' => true,
+            ])->assertAccepted();
+        $this->actingAs($allowedOwner)
+            ->postJson('/api/v1/account/downloads', [
+                'url' => 'https://youtu.be/test',
+                'format' => 'audio',
+                'permission' => true,
+            ])->assertAccepted();
+        Queue::assertPushed(DownloadMedia::class, 2);
+    }
+
     public function test_seo_html_and_sitemap_include_only_visible_notices_and_escape_text(): void
     {
         config(['portal.url' => 'https://portal.example']);
