@@ -4,8 +4,11 @@ use App\Http\Controllers\AccessController;
 use App\Http\Controllers\AdminContentController;
 use App\Http\Controllers\AdvertisementController;
 use App\Http\Controllers\AppearanceController;
+use App\Http\Controllers\DiscoveredNoticeController;
 use App\Http\Controllers\MediaController;
 use App\Http\Controllers\MemberController;
+use App\Http\Controllers\NoticeSourceController;
+use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\SeoController;
 use App\Http\Controllers\SessionController;
 use App\Http\Controllers\SitePageController;
@@ -15,6 +18,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/robots.txt', [SeoController::class, 'robots']);
 Route::get('/sitemap.xml', [SeoController::class, 'sitemap']);
+Route::get('/reset-password/{token}', fn (string $token) => redirect('/reset-password?token='.urlencode($token).'&email='.urlencode((string) request('email'))))->name('password.reset');
 
 // Browser session endpoints intentionally use the web middleware group: encrypted
 // HttpOnly cookies, session rotation and Laravel CSRF protection on every write.
@@ -24,6 +28,8 @@ Route::prefix('api/v1')->middleware([PrivateResponse::class, 'throttle:browser']
     Route::post('/session', [SessionController::class, 'login'])->middleware('throttle:login');
     Route::delete('/session', [SessionController::class, 'logout'])->middleware('auth');
     Route::post('/register', [MemberController::class, 'register'])->middleware('throttle:registration');
+    Route::post('/password/forgot', [PasswordResetController::class, 'sendLink'])->middleware('throttle:5,1');
+    Route::post('/password/reset', [PasswordResetController::class, 'reset'])->middleware('throttle:5,1');
     Route::prefix('account')->middleware('auth')->group(function () {
         Route::get('/downloads', [MediaController::class, 'index']);
         Route::post('/downloads', [MediaController::class, 'store'])->middleware('throttle:media-submit');
@@ -67,6 +73,17 @@ Route::prefix('api/v1')->middleware([PrivateResponse::class, 'throttle:browser']
         Route::post('/users', [AccessController::class, 'createUser'])->middleware('can:users.manage');
         Route::put('/users/{user}/roles', [AccessController::class, 'assign'])->middleware('can:users.manage');
         Route::get('/audit', [AccessController::class, 'audit'])->middleware('can:audit.view');
+        Route::get('/notice-sources', [NoticeSourceController::class, 'index'])->middleware('can:sources.manage');
+        Route::get('/notice-sources/directory', [NoticeSourceController::class, 'directory'])->middleware('can:sources.manage');
+        Route::post('/notice-sources/directory/import', [NoticeSourceController::class, 'importDirectory'])->middleware('can:sources.manage');
+        Route::post('/notice-sources', [NoticeSourceController::class, 'store'])->middleware('can:sources.manage');
+        Route::put('/notice-sources/{noticeSource}', [NoticeSourceController::class, 'update'])->middleware('can:sources.manage');
+        Route::post('/notice-sources/{noticeSource}/test', [NoticeSourceController::class, 'test'])->middleware('can:sources.manage');
+        Route::get('/notice-sources/{noticeSource}/logs', [NoticeSourceController::class, 'logs'])->middleware('can:sources.manage');
+        Route::get('/discovered-notices/summary', [DiscoveredNoticeController::class, 'summary'])->middleware('can:notices.verify');
+        Route::get('/discovered-notices', [DiscoveredNoticeController::class, 'index'])->middleware('can:notices.verify');
+        Route::post('/discovered-notices/{discoveredNotice}/verify', [DiscoveredNoticeController::class, 'verify'])->middleware('can:notices.verify');
+        Route::post('/discovered-notices/{discoveredNotice}/import-draft', [DiscoveredNoticeController::class, 'importDraft'])->middleware('can:notices.verify');
     });
 });
 

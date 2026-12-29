@@ -5,6 +5,7 @@ namespace App\Application\Content;
 use App\Application\Audit;
 use App\Domain\Content\Content;
 use App\Domain\Content\ContentStatus;
+use App\Models\DiscoveredNotice;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -31,6 +32,14 @@ class TransitionContent
             }
             if (in_array($action, ['approve', 'publish', 'schedule']) && (! $content->source_url || ! $content->body || ! $content->organization)) {
                 throw ValidationException::withMessages(['source_url' => 'Official source and complete content are required.']);
+            }
+            if (in_array($action, ['approve', 'publish', 'schedule'], true)) {
+                $discovered = DiscoveredNotice::where('content_id', $content->id)->first();
+                if ($discovered && (! $discovered->isOfficiallyVerified() || $discovered->verified_by === null)) {
+                    throw ValidationException::withMessages([
+                        'verification' => 'Discovered notices must be officially verified by an admin before approval or publication.',
+                    ]);
+                }
             }
             if (in_array($action, ['publish', 'schedule']) && (! $content->reviewer_id || ! $content->verified_at || ($content->expires_at && $content->expires_at <= now()))) {
                 throw ValidationException::withMessages(['action' => 'Content requires an independent review and a future expiry.']);

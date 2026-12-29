@@ -574,25 +574,56 @@ body .government-footer {
   background: #0f2544 !important;
   color: #e2e8f0 !important;
   border-top: 4px solid var(--accent) !important;
+  padding: 36px 24px 24px !important;
+}
+
+body .government-footer .new-footer-grid {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 1fr;
+  gap: 28px 24px;
+}
+
+body .government-footer nav[aria-label="Footer information"] {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 0 !important;
+  background: transparent !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  width: auto !important;
 }
 
 body .government-footer h2 {
   color: #ffffff !important;
-  font-size: 0.88rem;
-  font-weight: 700;
+  font-size: 0.8rem !important;
+  font-weight: 700 !important;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
+  margin: 0 0 10px !important;
 }
 
 body .government-footer p,
 body .government-footer li,
 body .government-footer a,
-body .government-footer a:visited {
+body .government-footer a:visited,
+body .government-footer nav[aria-label="Footer information"] a {
   color: #e2e8f0 !important;
+  font-size: 0.86rem !important;
+  font-weight: 500 !important;
+  line-height: 1.5 !important;
+  min-height: 0 !important;
+  padding: 4px 0 !important;
+  margin: 0 !important;
+  text-decoration: none;
+  display: block;
 }
 
 body .government-footer a:hover {
   color: #fed7aa !important;
+  text-decoration: underline;
 }
 
 body .government-footer .brand-lockup strong {
@@ -604,6 +635,40 @@ body .government-footer .footer-note,
 body .government-footer .new-footer-bottom,
 body .government-footer .new-footer-bottom span {
   color: #cbd5e1 !important;
+}
+
+body .government-footer .new-footer-bottom {
+  max-width: 1200px;
+  margin: 24px auto 0;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.82rem;
+}
+
+@media (max-width: 767px) {
+  body .government-footer {
+    padding: 28px 16px calc(88px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  body .government-footer .new-footer-grid {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 20px 16px;
+  }
+  body .government-footer .new-footer-grid > div:first-child {
+    grid-column: 1 / -1;
+  }
+  body .government-footer nav[aria-label="Footer information"] {
+    grid-column: 1 / -1;
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px 16px;
+  }
+  body .government-footer nav[aria-label="Footer information"] h2 {
+    grid-column: 1 / -1;
+  }
 }
 
 /* Compact above-the-fold spacing on homepage */
@@ -1147,6 +1212,143 @@ body main#main a[href^="http"] {
 }
 
 /* Phones (320px – 767px) — App-grade mobile UI & UX */
+/* Advertisement Import polish — matched to Navy + Saffron admin theme */
+body main#main .admin-workspace .import-heading h2 {
+  color: var(--brand) !important;
+}
+
+body main#main .admin-workspace .import-steps li b {
+  background: var(--brand) !important;
+  color: #ffffff !important;
+}
+
+body main#main .admin-workspace .upload-zone {
+  background: var(--brand-soft) !important;
+  border: 1px dashed var(--brand) !important;
+  border-radius: 10px !important;
+  padding: 18px !important;
+}
+
+body main#main .admin-workspace .upload-zone button,
+body main#main .admin-workspace .import-form button[type="submit"] {
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+}
+
+body main#main .admin-workspace .upload-zone button:hover,
+body main#main .admin-workspace .import-form button[type="submit"]:hover {
+  background: var(--accent-strong) !important;
+  border-color: var(--accent-strong) !important;
+}
+
+body main#main .admin-workspace .import-workspace {
+  display: grid !important;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+  margin-top: 18px;
+}
+
+body main#main .admin-workspace .import-history {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--page);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  padding: 14px;
+  max-height: 600px;
+  overflow-y: auto;
+}
+
+body main#main .admin-workspace .import-history h3 {
+  margin: 0 0 6px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.92rem;
+  color: var(--brand) !important;
+}
+
+body main#main .admin-workspace .import-history-item {
+  display: flex !important;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  width: 100%;
+  text-align: left;
+  padding: 11px 12px !important;
+  background: #ffffff !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 8px !important;
+  color: var(--heading) !important;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+body main#main .admin-workspace .import-history-item strong {
+  font-size: 0.84rem;
+  line-height: 1.3;
+  word-break: break-word;
+  color: var(--heading) !important;
+}
+
+body main#main .admin-workspace .import-history-item small {
+  font-size: 0.74rem;
+  color: var(--muted) !important;
+}
+
+body main#main .admin-workspace .import-history-item:hover {
+  border-color: var(--brand) !important;
+  background: var(--soft-alt) !important;
+}
+
+body main#main .admin-workspace .import-history-item.active {
+  background: var(--brand-soft) !important;
+  border: 1px solid var(--brand) !important;
+  border-left: 4px solid var(--accent) !important;
+  color: var(--brand) !important;
+}
+
+body main#main .admin-workspace .status-badge {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+}
+
+body main#main .admin-workspace .status-ready,
+body main#main .admin-workspace .status-imported {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+body main#main .admin-workspace .status-failed {
+  background: var(--urgent-soft);
+  color: var(--urgent);
+}
+
+body main#main .admin-workspace .status-queued,
+body main#main .admin-workspace .status-processing {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+
+@media (max-width: 900px) {
+  body main#main .admin-workspace .import-workspace {
+    grid-template-columns: 1fr !important;
+  }
+  body main#main .admin-workspace .import-history {
+    max-height: 300px;
+  }
+}
+
 @media (max-width: 767px) {
   body:has(.mobile-app-navigation) {
     padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px));
@@ -1346,16 +1548,24 @@ body main#main a[href^="http"] {
   }
 
   /* Horizontal swipeable chip strips (feels like a native app) */
-  .sl-discovery-row,
-  body .government-organizations {
+  body .sl-discovery-row,
+  body nav.sl-discovery-row,
+  body .government-organizations,
+  body nav.government-organizations {
     display: flex !important;
+    flex-direction: row !important;
     flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
     overflow-x: auto !important;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
-    padding: 10px 12px;
-    gap: 8px;
-    margin: 8px 0;
+    padding: 10px 12px !important;
+    gap: 8px !important;
+    margin: 8px 0 !important;
+    background: #ffffff !important;
+    border: 1px solid var(--line-strong) !important;
+    border-radius: 10px !important;
   }
 
   .sl-discovery-row::-webkit-scrollbar,
@@ -1365,19 +1575,39 @@ body main#main a[href^="http"] {
 
   .sl-discovery-row strong,
   body .government-organizations strong {
-    flex-shrink: 0;
+    width: auto !important;
+    flex: 0 0 auto !important;
     white-space: nowrap;
+    font-size: 0.72rem !important;
+    font-weight: 800 !important;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--brand) !important;
+    padding-right: 4px;
+    border-right: 1px solid var(--line-strong);
   }
 
   .sl-discovery-row a,
   body .government-organizations a {
-    flex-shrink: 0;
+    flex: 0 0 auto !important;
     white-space: nowrap;
-    min-height: 36px;
-    display: inline-flex;
-    align-items: center;
-    padding: 5px 13px;
-    font-size: 0.8rem;
+    min-height: 36px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    padding: 6px 14px !important;
+    font-size: 0.8rem !important;
+    font-weight: 600 !important;
+    border-radius: 999px !important;
+    background: var(--brand-soft) !important;
+    border: 1px solid var(--brand-border) !important;
+    color: var(--brand) !important;
+  }
+
+  .sl-discovery-row a:active,
+  body .government-organizations a:active {
+    background: var(--accent-soft) !important;
+    border-color: var(--accent) !important;
+    color: var(--accent-strong) !important;
   }
 
   /* Single-column notice cards with clean spacing */
@@ -1405,6 +1635,690 @@ body main#main a[href^="http"] {
   body .government-footer {
     padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
   }
+}
+
+/* ==========================================================================
+   Auth screens (Login, Register, Forgot Password, Reset Password)
+   Cohesive Navy (#1a365d) + Saffron (#ea580c) high-contrast polish
+   ========================================================================== */
+body main#main .login-panel {
+  max-width: 460px !important;
+  margin: 40px auto !important;
+  padding: 32px 28px !important;
+  background: #ffffff !important;
+  border: 1px solid var(--line-strong) !important;
+  border-top: 4px solid var(--brand) !important;
+  border-radius: 14px !important;
+  box-shadow: var(--shadow-md) !important;
+  color: var(--ink) !important;
+}
+
+body main#main .login-panel form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 18px 0 16px;
+}
+
+body main#main .login-panel label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--heading) !important;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+body main#main .login-panel .feedback {
+  background: var(--success-soft) !important;
+  color: var(--success) !important;
+  border: 1px solid #bbf7d0 !important;
+  border-radius: 8px !important;
+  padding: 12px 14px !important;
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin: 14px 0 0 !important;
+}
+
+body main#main .login-panel button[type="submit"],
+body main#main .login-panel form button {
+  width: 100%;
+  min-height: 44px;
+  background: var(--accent) !important;
+  border: 1px solid var(--accent) !important;
+  color: #ffffff !important;
+  border-radius: 8px !important;
+  font-weight: 700 !important;
+  font-size: 0.95rem;
+  box-shadow: var(--shadow-xs);
+  cursor: pointer;
+}
+
+body main#main .login-panel > a {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 0.9rem;
+}
+
+body main#main .login-panel .eyebrow {
+  display: inline-block;
+  background: var(--brand-soft);
+  color: var(--brand) !important;
+  border: 1px solid var(--brand-border);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+body main#main .login-panel h1 {
+  color: var(--brand) !important;
+  margin-top: 10px;
+}
+
+body main#main .login-panel p {
+  color: var(--muted) !important;
+}
+
+body main#main .login-panel label {
+  color: var(--heading) !important;
+  font-weight: 600;
+}
+
+body main#main .login-panel input {
+  background: #f8fafc !important;
+  border: 1px solid var(--line-strong) !important;
+  border-radius: 8px !important;
+  color: var(--heading) !important;
+}
+
+body main#main .login-panel input:focus {
+  outline: none;
+  background: #ffffff !important;
+  border-color: var(--brand) !important;
+  box-shadow: 0 0 0 3px rgba(26, 54, 93, 0.14) !important;
+}
+
+body main#main .login-panel button[type="submit"],
+body main#main .login-panel form button {
+  background: var(--accent) !important;
+  border: 1px solid var(--accent) !important;
+  color: #ffffff !important;
+  border-radius: 8px !important;
+  font-weight: 700 !important;
+  box-shadow: var(--shadow-xs);
+}
+
+body main#main .login-panel button[type="submit"]:hover,
+body main#main .login-panel form button:hover {
+  background: var(--accent-strong) !important;
+  border-color: var(--accent-strong) !important;
+}
+
+body main#main .login-panel a {
+  color: var(--brand) !important;
+  font-weight: 600;
+}
+
+body main#main .login-panel a:hover {
+  color: var(--accent-strong) !important;
+}
+
+body main#main .auth-story {
+  background: linear-gradient(145deg, #0f2544 0%, #1a365d 70%, #1e3a8a 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-bottom: 4px solid var(--accent) !important;
+  border-radius: 14px !important;
+  color: #e2e8f0 !important;
+}
+
+body main#main .auth-story h1,
+body main#main .auth-story h2,
+body main#main .auth-story strong {
+  color: #ffffff !important;
+}
+
+body main#main .auth-story p,
+body main#main .auth-story li,
+body main#main .auth-story small {
+  color: #cbd5e1 !important;
+}
+
+body main#main .auth-story .eyebrow {
+  color: #fed7aa !important;
+}
+
+/* ==========================================================================
+   Admin Workspace — Manage Tools, Notice Sources & Verification Center
+   ========================================================================== */
+body main#main .admin-workspace .panel {
+  background: #ffffff !important;
+  border: 1px solid var(--line-strong) !important;
+  border-top: 3px solid var(--brand) !important;
+  border-radius: 12px !important;
+  padding: 20px 22px !important;
+  box-shadow: var(--shadow-xs) !important;
+}
+
+body main#main .admin-workspace .panel-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+body main#main .admin-workspace .panel-heading h2 {
+  margin: 0;
+  color: var(--brand) !important;
+  font-size: 1.15rem;
+}
+
+body main#main .admin-workspace .panel-heading p {
+  margin: 4px 0 0;
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+
+body main#main .admin-workspace .table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+body main#main .admin-workspace table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+  min-width: 680px;
+}
+
+body main#main .admin-workspace table th {
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-weight: 700;
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--brand-border);
+  white-space: nowrap;
+}
+
+body main#main .admin-workspace table td {
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+  color: var(--ink);
+}
+
+body main#main .admin-workspace table tr:last-child td {
+  border-bottom: 0;
+}
+
+body main#main .admin-workspace table tr:hover td {
+  background: var(--soft-alt);
+}
+
+body main#main .admin-workspace table td small {
+  color: var(--muted);
+  word-break: break-all;
+}
+
+body main#main .admin-workspace .settings-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+  padding: 16px;
+  margin: 12px 0 18px;
+  background: var(--page);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+body main#main .admin-workspace .settings-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--heading);
+}
+
+body main#main .admin-workspace .settings-form label.checkbox-label {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+body main#main .admin-workspace .settings-form input:not([type="checkbox"]),
+body main#main .admin-workspace .settings-form select,
+body main#main .admin-workspace .settings-form textarea {
+  padding: 9px 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  background: #ffffff;
+  color: var(--heading);
+  font-size: 0.88rem;
+}
+
+body main#main .admin-workspace .settings-form textarea {
+  grid-column: 1 / -1;
+}
+
+body main#main .admin-workspace .filter-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 10px 0 14px;
+}
+
+body main#main .admin-workspace .filter-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+body main#main .admin-workspace .filter-controls input,
+body main#main .admin-workspace .filter-controls select {
+  min-width: 200px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  background: #ffffff;
+  color: var(--heading);
+}
+
+body main#main .admin-workspace .admin-tabs button.selected {
+  background: var(--brand) !important;
+  color: #ffffff !important;
+  border-color: var(--brand) !important;
+}
+
+body main#main .admin-workspace td button {
+  margin: 2px 4px 2px 0;
+  padding: 6px 10px;
+  min-height: 34px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+/* Crisp compact cards for Manage Tools & Admin Editor forms */
+body main#main .admin-workspace .admin-panel > form.content-editor {
+  background: var(--page) !important;
+  border: 1px solid var(--line-strong) !important;
+  border-left: 3px solid var(--brand) !important;
+  border-radius: 10px !important;
+  padding: 16px 18px !important;
+  margin: 12px 0 !important;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 12px 16px;
+  align-items: start;
+}
+
+body main#main .admin-workspace .admin-panel > form.content-editor label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--brand);
+}
+
+body main#main .admin-workspace .admin-panel > form.content-editor label.confirm-extraction {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  color: var(--heading);
+  font-weight: 600;
+}
+
+body main#main .admin-workspace .admin-panel > form.content-editor input:not([type="checkbox"]),
+body main#main .admin-workspace .admin-panel > form.content-editor textarea,
+body main#main .admin-workspace .admin-panel > form.content-editor select {
+  padding: 9px 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  background: #ffffff;
+  color: var(--heading);
+  font-size: 0.88rem;
+}
+
+body main#main .admin-workspace .admin-panel > form.content-editor textarea {
+  min-height: 68px;
+  resize: vertical;
+}
+
+body main#main .admin-workspace .admin-panel > form.content-editor > button {
+  justify-self: end;
+  background: var(--accent) !important;
+  border: 1px solid var(--accent) !important;
+  color: #ffffff !important;
+  border-radius: 7px;
+  font-weight: 700;
+  padding: 8px 18px;
+  min-height: 38px;
+  cursor: pointer;
+}
+
+body main#main .admin-workspace .admin-panel > form.content-editor > button:hover {
+  background: var(--accent-strong) !important;
+  border-color: var(--accent-strong) !important;
+}
+
+/* Advertisement Import polish — matched to Navy + Saffron admin theme */
+body main#main .admin-workspace .import-heading h2 {
+  color: var(--brand) !important;
+}
+
+body main#main .admin-workspace .import-steps li b {
+  background: var(--brand) !important;
+  color: #ffffff !important;
+}
+
+body main#main .admin-workspace .upload-zone {
+  background: var(--brand-soft) !important;
+  border: 1px dashed var(--brand) !important;
+  border-radius: 10px !important;
+  padding: 18px !important;
+}
+
+body main#main .admin-workspace .upload-zone button,
+body main#main .admin-workspace .import-form button[type="submit"] {
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+}
+
+body main#main .admin-workspace .upload-zone button:hover,
+body main#main .admin-workspace .import-form button[type="submit"]:hover {
+  background: var(--accent-strong) !important;
+  border-color: var(--accent-strong) !important;
+}
+
+body main#main .admin-workspace .import-workspace {
+  display: grid !important;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+  margin-top: 18px;
+}
+
+body main#main .admin-workspace .import-history {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--page);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  padding: 14px;
+  max-height: 600px;
+  overflow-y: auto;
+}
+
+body main#main .admin-workspace .import-history h3 {
+  margin: 0 0 6px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.92rem;
+  color: var(--brand) !important;
+}
+
+body main#main .admin-workspace .import-history-item {
+  display: flex !important;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  width: 100%;
+  text-align: left;
+  padding: 11px 12px !important;
+  background: #ffffff !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 8px !important;
+  color: var(--heading) !important;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+body main#main .admin-workspace .import-history-item strong {
+  font-size: 0.84rem;
+  line-height: 1.3;
+  word-break: break-word;
+  color: var(--heading) !important;
+}
+
+body main#main .admin-workspace .import-history-item small {
+  font-size: 0.74rem;
+  color: var(--muted) !important;
+}
+
+body main#main .admin-workspace .import-history-item:hover {
+  border-color: var(--brand) !important;
+  background: var(--soft-alt) !important;
+}
+
+body main#main .admin-workspace .import-history-item.active {
+  background: var(--brand-soft) !important;
+  border: 1px solid var(--brand) !important;
+  border-left: 4px solid var(--accent) !important;
+  color: var(--brand) !important;
+}
+
+body main#main .admin-workspace .status-badge {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+}
+
+body main#main .admin-workspace .status-ready,
+body main#main .admin-workspace .status-imported {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+body main#main .admin-workspace .status-failed {
+  background: var(--urgent-soft);
+  color: var(--urgent);
+}
+
+body main#main .admin-workspace .status-queued,
+body main#main .admin-workspace .status-processing {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+
+@media (max-width: 900px) {
+  body main#main .admin-workspace .import-workspace {
+    grid-template-columns: 1fr !important;
+  }
+  body main#main .admin-workspace .import-history {
+    max-height: 300px;
+  }
+}
+
+@media (max-width: 767px) {
+  body main#main .admin-workspace .admin-panel > form.content-editor {
+    grid-template-columns: 1fr;
+  }
+  body main#main .admin-workspace .admin-panel > form.content-editor > button {
+    justify-self: stretch;
+  }
+  body main#main .admin-workspace .settings-form {
+    grid-template-columns: 1fr;
+  }
+  body main#main .admin-workspace .filter-controls input,
+  body main#main .admin-workspace .filter-controls select {
+    min-width: 100%;
+  }
+}
+
+/* Crisp left-aligned Import Review area after selecting an advertisement */
+body main#main .admin-workspace .import-review {
+  min-width: 0;
+  width: 100%;
+  text-align: left !important;
+  background: #ffffff;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+body main#main .admin-workspace .import-review .admin-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+body main#main .admin-workspace .import-review .admin-toolbar h3 {
+  margin: 0;
+  color: var(--brand) !important;
+  word-break: break-word;
+}
+
+body main#main .admin-workspace .import-review .import-notice {
+  background: var(--amber-soft);
+  color: var(--amber);
+  border: 1px solid #fde68a;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  margin: 10px 0;
+  text-align: left !important;
+}
+
+body main#main .admin-workspace .import-review details.source-text {
+  background: var(--page);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin: 12px 0;
+  text-align: left !important;
+}
+
+body main#main .admin-workspace .import-review details.source-text pre {
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 280px;
+  overflow-y: auto;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  margin: 10px 0 0;
+}
+
+body main#main .admin-workspace .import-review .import-form,
+body main#main .admin-workspace .import-review .import-form fieldset {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 14px;
+  width: 100%;
+  border: 0;
+  padding: 0;
+  margin: 14px 0 0;
+  text-align: left !important;
+}
+
+body main#main .admin-workspace .import-review .import-form .form-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+  width: 100%;
+}
+
+body main#main .admin-workspace .import-review .import-form label {
+  display: flex !important;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--heading);
+  text-align: left !important;
+}
+
+body main#main .admin-workspace input[type="checkbox"],
+body main#main .admin-workspace input[type="radio"] {
+  width: 18px !important;
+  height: 18px !important;
+  min-width: 18px !important;
+  min-height: 18px !important;
+  flex: 0 0 18px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+body main#main .admin-workspace .import-review .import-form label.confirm-extraction {
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  font-weight: 600;
+  white-space: normal !important;
+  width: 100% !important;
+}
+
+@media (max-width: 767px) {
+  body main#main .admin-workspace .import-review {
+    padding: 14px;
+  }
+  body main#main .admin-workspace .import-review .import-form .form-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* Centered floating modal for Submit / Review / Approve / Publish / Archive */
+body main#main .admin-workspace .action-review {
+  position: fixed !important;
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  z-index: 1000 !important;
+  width: min(520px, calc(100vw - 32px)) !important;
+  max-height: calc(100dvh - 48px) !important;
+  overflow-y: auto !important;
+  background: #ffffff !important;
+  border: 1px solid var(--line-strong) !important;
+  border-top: 4px solid var(--brand) !important;
+  border-radius: 14px !important;
+  padding: 24px !important;
+  margin: 0 !important;
+  box-shadow: 0 0 0 100vmax rgba(15, 23, 42, 0.55), 0 24px 48px -12px rgba(15, 23, 42, 0.35) !important;
+}
+
+body main#main .admin-workspace .action-review h2 {
+  color: var(--brand) !important;
+  font-size: 1.12rem;
+  margin: 0 0 12px;
+  text-transform: capitalize;
+}
+
+body main#main .admin-workspace .action-review button:not(.secondary) {
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
 }
 
 /* Extra-small phones (320px – 374px) */

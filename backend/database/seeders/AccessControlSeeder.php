@@ -16,7 +16,7 @@ class AccessControlSeeder extends Seeder
                     $content[] = "$type.$action";
                 }
             }
-            $all = [...$content, 'cms.access', 'users.manage', 'roles.view', 'roles.manage', 'audit.view', 'taxonomy.manage', 'tools.manage', 'operations.view', 'settings.manage', 'media.upload', 'media.manage'];
+            $all = [...$content, 'cms.access', 'users.manage', 'roles.view', 'roles.manage', 'audit.view', 'taxonomy.manage', 'tools.manage', 'operations.view', 'settings.manage', 'media.upload', 'media.manage', 'sources.manage', 'notices.verify'];
             foreach ($all as $permission) {
                 DB::table('permissions')->insertOrIgnore(['name' => $permission]);
             }

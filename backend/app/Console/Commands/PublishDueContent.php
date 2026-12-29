@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Application\Audit;
 use App\Domain\Content\Content;
+use App\Models\DiscoveredNotice;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
@@ -27,6 +28,10 @@ class PublishDueContent extends Command
                         $content->status = 'archived';
                     } elseif ($content->status->value === 'scheduled' && $content->published_at && $content->published_at <= now()
                         && $content->verified_at && $content->reviewer_id && $content->reviewer_id !== $content->author_id) {
+                        $discovered = DiscoveredNotice::where('content_id', $content->id)->first();
+                        if ($discovered && (! $discovered->isOfficiallyVerified() || $discovered->verified_by === null)) {
+                            return;
+                        }
                         $content->status = 'published';
                     } else {
                         return;

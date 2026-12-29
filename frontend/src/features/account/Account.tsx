@@ -129,6 +129,11 @@ export function MemberAuth() {
               minLength={register ? 12 : undefined}
             />
           </label>
+          {!register && (
+            <p className="muted" style={{ margin: "4px 0 10px", textAlign: "right" }}>
+              <Link to="/forgot-password">Forgot password?</Link>
+            </p>
+          )}
           {register && (
             <>
               <small>

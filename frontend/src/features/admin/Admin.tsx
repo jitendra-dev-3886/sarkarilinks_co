@@ -14,6 +14,7 @@ import {
 } from "./WorkspacePanels";
 import SiteInformation from "./SiteInformation";
 import AppearanceManagement from "../appearance/Appearance";
+import { NoticeSourcesPanel, NoticeVerificationPanel } from "./NoticeDiscovery";
 
 export function useSession() {
   return useQuery({
@@ -71,6 +72,7 @@ export function Login() {
           {mutation.isPending ? "Signing in…" : "Sign in"}
         </button>
       </form>
+      <Link to="/forgot-password">Forgot password?</Link>
       <Link to="/">← Back to the portal</Link>
     </section>
   );
@@ -231,6 +233,8 @@ export default function Admin() {
           ["users", "Users & roles", "users.manage"],
           ["roles", "Permission matrix", "roles.view"],
           ["audit", "Audit history", "audit.view"],
+          ["notice-sources", "Notice sources", "sources.manage"],
+          ["notice-verification", "Verification center", "notices.verify"],
         ]
           .filter(([, , permission]) => user.permissions.includes(permission))
           .map(([key, label]) => (
@@ -267,6 +271,12 @@ export default function Admin() {
       {activeTab === "audit" && user.permissions.includes("audit.view") && (
         <Audit />
       )}
+      {activeTab === "notice-sources" &&
+        user.permissions.includes("sources.manage") && <NoticeSourcesPanel />}
+      {activeTab === "notice-verification" &&
+        user.permissions.includes("notices.verify") && (
+          <NoticeVerificationPanel />
+        )}
     </div>
   );
 }
