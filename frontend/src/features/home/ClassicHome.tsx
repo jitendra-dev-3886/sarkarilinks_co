@@ -1,7 +1,7 @@
 import { NewNotice } from "../../components/NoticeVisuals";
 import Deadline from "../../components/Deadline";
 import ChoiceSwitch from "../../components/ChoiceSwitch";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQueries } from "@tanstack/react-query";
 import { Link, useNavigate } from "react-router-dom";
 import { getJson, type Page } from "../../api/content";
@@ -28,6 +28,29 @@ export default function ClassicHome({ tools }: { tools: PortalTool[] }) {
     session = useMemberSession();
   const [locale, setLocale] = useState("en"),
     [closing, setClosing] = useState(false);
+  const liveTickerRef = useRef<HTMLDivElement>(null);
+  const liveTickerPaused = useRef(false);
+  useEffect(() => {
+    const node = liveTickerRef.current;
+    if (!node || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+    let frame = 0;
+    let previous = performance.now();
+    const tick = (now: number) => {
+      const end = node.scrollWidth - node.clientWidth;
+      if (!liveTickerPaused.current && end > 1) {
+        node.scrollLeft =
+          node.scrollLeft >= end - 1
+            ? 0
+            : node.scrollLeft + Math.min(now - previous, 50) * 0.035;
+      }
+      previous = now;
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, []);
   const queries = useQueries({
     queries: sections.map(([type]) => ({
       queryKey: ["classic-notices", type, locale, type === "jobs" && closing],
@@ -50,7 +73,12 @@ export default function ClassicHome({ tools }: { tools: PortalTool[] }) {
         )}
       <div className="sl-ticker" role="region" aria-label="Live updates">
         <span className="sl-ticker-badge">Live</span>
-        <div className="sl-ticker-links">
+        <div
+          className="sl-ticker-links"
+          ref={liveTickerRef}
+          onMouseEnter={() => { liveTickerPaused.current = true; }}
+          onMouseLeave={() => { liveTickerPaused.current = false; }}
+        >
           <div className="sl-ticker-track">
             {queries
               .flatMap((q) => q.data?.data ?? [])

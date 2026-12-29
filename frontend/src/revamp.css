@@ -234,12 +234,8 @@ body .government-header .header-account .button:hover {
   display: inline-flex;
   align-items: center;
   gap: 28px;
-  padding-left: 100%;
-  animation: sl-marquee 42s linear infinite;
-}
-
-.sl-ticker:hover .sl-ticker-track {
-  animation-play-state: paused;
+  padding-left: 16px;
+  padding-right: 16px;
 }
 
 @keyframes sl-marquee {
