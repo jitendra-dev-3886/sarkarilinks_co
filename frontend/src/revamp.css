@@ -235,7 +235,7 @@ body .government-header .header-account .button:hover {
   align-items: center;
   gap: 28px;
   padding-left: 100%;
-  animation: sl-marquee 28s linear infinite;
+  animation: sl-marquee 42s linear infinite;
 }
 
 .sl-ticker:hover .sl-ticker-track {
