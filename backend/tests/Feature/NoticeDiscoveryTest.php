@@ -6,6 +6,7 @@ use App\Domain\Content\Content;
 use App\Models\DiscoveredNotice;
 use App\Models\NoticeSource;
 use App\Models\User;
+use App\Services\Notices\NoticePdfExtractor;
 use Database\Seeders\AccessControlSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -320,5 +321,91 @@ class NoticeDiscoveryTest extends TestCase
             ->postJson('/api/v1/admin/notice-sources/directory/import', [])
             ->assertCreated();
         $this->assertSame(0, $second->json('data.imported'));
+    }
+
+    public function test_pdf_extractor_validates_safety_magic_bytes_size_and_expiry(): void
+    {
+        $extractor = app(NoticePdfExtractor::class);
+
+        // Unsafe URL rejected.
+        $unsafe = $extractor->downloadAndExtract('https://127.0.0.1/notice.pdf');
+        $this->assertFalse($unsafe['ok']);
+
+        // Invalid PDF (missing %PDF- magic bytes) rejected.
+        Http::fake([
+            'https://upsc.gov.in/fake.pdf' => Http::response('<html>not a pdf</html>', 200),
+            'https://upsc.gov.in/huge.pdf' => Http::response('%PDF-'.str_repeat('A', NoticePdfExtractor::MAX_PDF_BYTES + 10), 200),
+            'https://upsc.gov.in/valid.pdf' => Http::response("%PDF-1.4\nfake pdf bytes", 200),
+        ]);
+
+        $invalid = $extractor->downloadAndExtract('https://upsc.gov.in/fake.pdf');
+        $this->assertFalse($invalid['ok']);
+
+        $huge = $extractor->downloadAndExtract('https://upsc.gov.in/huge.pdf');
+        $this->assertFalse($huge['ok']);
+
+        $valid = $extractor->downloadAndExtract(
+            'https://upsc.gov.in/valid.pdf',
+            fn () => "Advt No: UPSC/2026/05\nTotal Vacancies: 1,250\nStart Date: 01/01/2025\nLast Date: 15/01/2025\n"
+        );
+        $this->assertTrue($valid['ok']);
+
+        $fields = $extractor->extractFields((string) $valid['text']);
+        $this->assertSame('UPSC/2026/05', $fields['advertisement_number']);
+        $this->assertSame('1250', $fields['total_vacancies']);
+        $this->assertSame('2025-01-01', $fields['application_start_date']);
+        $this->assertSame('2025-01-15', $fields['application_closing_date']);
+        $this->assertTrue($fields['is_expired']);
+    }
+
+    public function test_discovery_service_invokes_pdf_extractor_and_merges_fields_pending(): void
+    {
+        Http::fake([
+            'https://upsc.gov.in/feed.json' => Http::response([
+                'items' => [
+                    [
+                        'title' => 'UPSC Engineering Services Exam 2026',
+                        'url' => 'https://upsc.gov.in/notices/ese-2026',
+                        'pdf_url' => 'https://upsc.gov.in/notices/ese-2026.pdf',
+                        'organization' => 'UPSC',
+                    ],
+                ],
+            ], 200),
+            'https://upsc.gov.in/notices/ese-2026.pdf' => Http::response("%PDF-1.4\nsynthetic", 200),
+        ]);
+
+        $mockExtractor = $this->mock(NoticePdfExtractor::class);
+        $mockExtractor->shouldReceive('downloadAndExtract')
+            ->once()
+            ->with('https://upsc.gov.in/notices/ese-2026.pdf')
+            ->andReturn(['ok' => true, 'text' => 'Advt No: ESE/2026/01', 'error' => null]);
+        $mockExtractor->shouldReceive('extractFields')
+            ->once()
+            ->andReturn([
+                'advertisement_number' => 'ESE/2026/01',
+                'total_vacancies' => '320',
+                'application_start_date' => '2026-09-01',
+                'application_closing_date' => '2026-09-30',
+                'is_expired' => false,
+            ]);
+
+        $source = NoticeSource::create([
+            'name' => 'UPSC JSON',
+            'base_url' => 'https://upsc.gov.in/feed.json',
+            'source_type' => 'official_government',
+            'fetch_method' => 'api',
+            'is_active' => true,
+            'robots_status' => 'allowed',
+            'permission_status' => 'approved',
+        ]);
+
+        $this->artisan('notices:fetch', ['--source' => $source->id])->assertSuccessful();
+
+        $notice = DiscoveredNotice::firstOrFail();
+        $this->assertSame('pending', $notice->verification_status);
+        $this->assertSame('ESE/2026/01', $notice->advertisement_number);
+        $this->assertSame('320', $notice->total_vacancies);
+        $this->assertSame('UPSC', $notice->organization);
+        $this->assertTrue((bool) ($notice->verification_evidence['pdf_extracted'] ?? false));
     }
 }

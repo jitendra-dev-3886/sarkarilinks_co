@@ -12,10 +12,13 @@ use Throwable;
 
 class NoticeDiscoveryService
 {
+    public const MAX_PDF_EXTRACTIONS_PER_SOURCE = 3;
+
     public function __construct(
         private readonly NoticeUrlGuard $urlGuard,
         private readonly NoticeParserService $parser,
         private readonly NoticeDeduplicationService $dedupe,
+        private readonly NoticePdfExtractor $pdfExtractor,
     ) {}
 
     /**
@@ -61,11 +64,35 @@ class NoticeDiscoveryService
             $parsed = $this->parser->parse($response->body(), $source->fetch_method, $source->category, $source->name, $source->base_url);
             $created = 0;
             $duplicates = 0;
+            $pdfExtractions = 0;
 
             foreach ($parsed as $item) {
                 $discoveryUrl = (string) ($item['discovery_url'] ?? '');
                 if (! $this->urlGuard->isAllowedPublicHttpsUrl($discoveryUrl)) {
                     continue;
+                }
+                $evidence = null;
+                $pdfUrl = $item['official_pdf_url'] ?? null;
+                if (! $dryRun && $pdfUrl && $pdfExtractions < self::MAX_PDF_EXTRACTIONS_PER_SOURCE && $this->urlGuard->isAllowedPublicHttpsUrl($pdfUrl)) {
+                    $pdfExtractions++;
+                    $pdfResult = $this->pdfExtractor->downloadAndExtract($pdfUrl);
+                    if ($pdfResult['ok'] && $pdfResult['text']) {
+                        $pdfFields = $this->pdfExtractor->extractFields($pdfResult['text']);
+                        foreach (['advertisement_number', 'total_vacancies', 'application_start_date', 'application_closing_date'] as $field) {
+                            if (empty($item[$field]) && ! empty($pdfFields[$field])) {
+                                $item[$field] = $pdfFields[$field];
+                            }
+                        }
+                        $evidence = [
+                            'pdf_extracted' => true,
+                            'is_expired' => (bool) ($pdfFields['is_expired'] ?? false),
+                        ];
+                    } else {
+                        $evidence = [
+                            'pdf_extracted' => false,
+                            'pdf_error' => $pdfResult['error'],
+                        ];
+                    }
                 }
                 $normalizedUrl = $this->urlGuard->normalize($discoveryUrl);
                 $normalizedTitle = $this->dedupe->normalizeTitle((string) $item['title']);
@@ -108,6 +135,7 @@ class NoticeDiscoveryService
                         'dedupe_hash' => $hash,
                         'possible_duplicate_of_id' => $possibleDup?->id,
                         'verification_status' => 'pending',
+                        'verification_evidence' => $evidence,
                         'missing_fields' => $missing,
                         'discovered_at' => now(),
                     ]);
