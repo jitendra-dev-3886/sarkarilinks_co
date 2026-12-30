@@ -83,6 +83,9 @@ class NoticePdfExtractor
         $vacancies = $this->matchFirst($text, '/\b(?:Total\s+)?Vacanc(?:y|ies)[:\s]*([0-9][0-9,]{0,10})\b/i');
         $closingDate = $this->extractDate($text, '/\b(?:Last\s+Date|Closing\s+Date|End\s+Date)[^0-9]{0,25}([0-9]{1,2}[\/\-\.][0-9]{1,2}[\/\-\.][0-9]{4})/i');
         $startDate = $this->extractDate($text, '/\b(?:Start\s+Date|Opening\s+Date|Commencement)[^0-9]{0,25}([0-9]{1,2}[\/\-\.][0-9]{1,2}[\/\-\.][0-9]{4})/i');
+        $ageLimit = $this->matchFirst($text, '/(?:Age\s+Limit|आयु\s+सीमा)[:\s]*([^\r\n]{4,120})/iu');
+        $applicationFee = $this->matchFirst($text, '/(?:Application\s+Fee|Examination\s+Fee|आवेदन\s+शुल्क)[:\s]*([^\r\n]{3,160})/iu');
+        $qualification = $this->matchFirst($text, '/(?:Educational\s+Qualification|Essential\s+Qualification|शैक्षणिक\s+योग्यता)[:\s]*([^\r\n]{4,240})/iu');
 
         $expired = false;
         if ($closingDate !== null) {
@@ -94,6 +97,9 @@ class NoticePdfExtractor
             'total_vacancies' => $vacancies ? str_replace(',', '', $vacancies) : null,
             'application_start_date' => $startDate,
             'application_closing_date' => $closingDate,
+            'age_limit' => $ageLimit,
+            'application_fee' => $applicationFee,
+            'qualification' => $qualification,
             'is_expired' => $expired,
         ];
     }

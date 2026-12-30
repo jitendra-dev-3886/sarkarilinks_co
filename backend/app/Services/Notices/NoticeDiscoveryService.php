@@ -61,7 +61,7 @@ class NoticeDiscoveryService
                 throw new \RuntimeException('Source returned HTTP '.$response->status().' or exceeded size limit.');
             }
 
-            $parsed = $this->parser->parse($response->body(), $source->fetch_method, $source->category, $source->name, $source->base_url);
+            $parsed = $this->parser->parse($response->body(), $source->fetch_method, $source->category, $source->name, $source->base_url, $source->configuration);
             $created = 0;
             $duplicates = 0;
             $pdfExtractions = 0;
@@ -71,7 +71,7 @@ class NoticeDiscoveryService
                 if (! $this->urlGuard->isAllowedPublicHttpsUrl($discoveryUrl)) {
                     continue;
                 }
-                $evidence = null;
+                $evidence = is_array($item['verification_evidence'] ?? null) ? $item['verification_evidence'] : null;
                 $pdfUrl = $item['official_pdf_url'] ?? null;
                 if (! $dryRun && $pdfUrl && $pdfExtractions < self::MAX_PDF_EXTRACTIONS_PER_SOURCE && $this->urlGuard->isAllowedPublicHttpsUrl($pdfUrl)) {
                     $pdfExtractions++;
@@ -83,22 +83,28 @@ class NoticeDiscoveryService
                                 $item[$field] = $pdfFields[$field];
                             }
                         }
-                        $evidence = [
+                        $evidence = array_merge($evidence ?? [], [
                             'pdf_extracted' => true,
                             'is_expired' => (bool) ($pdfFields['is_expired'] ?? false),
-                        ];
+                        ]);
                     } else {
-                        $evidence = [
+                        $evidence = array_merge($evidence ?? [], [
                             'pdf_extracted' => false,
                             'pdf_error' => $pdfResult['error'],
-                        ];
+                        ]);
                     }
                 }
                 $normalizedUrl = $this->urlGuard->normalize($discoveryUrl);
                 $normalizedTitle = $this->dedupe->normalizeTitle((string) $item['title']);
                 $hash = $this->dedupe->hash($normalizedUrl, $item['advertisement_number'] ?? null, $normalizedTitle);
 
-                if (DiscoveredNotice::where('dedupe_hash', $hash)->exists()) {
+                $existing = DiscoveredNotice::where('dedupe_hash', $hash)->first();
+                if ($existing) {
+                    if (! $dryRun) {
+                        $existingEvidence = is_array($existing->verification_evidence) ? $existing->verification_evidence : [];
+                        $existingEvidence['last_seen_at'] = now()->toIso8601String();
+                        $existing->update(['verification_evidence' => $existingEvidence]);
+                    }
                     $duplicates++;
 
                     continue;

@@ -18,6 +18,7 @@ interface NoticeSource {
   last_fetched_at: string | null;
   last_success_at: string | null;
   last_error: string | null;
+  failed_fetches_count?: number;
 }
 
 interface FetchLog {
@@ -46,6 +47,9 @@ interface DiscoveredNotice {
   official_pdf_url: string | null;
   verification_status: string;
   verification_notes: string | null;
+  verified_at?: string | null;
+  verifier?: { id: number; name: string } | null;
+  verification_evidence?: { is_expired?: boolean; last_seen_at?: string; [key: string]: unknown } | null;
   possible_duplicate_of_id: number | null;
   missing_fields: string[] | null;
   discovered_at: string | null;
@@ -144,12 +148,16 @@ export function NoticeSourcesPanel() {
     },
   });
 
-  const approveMutation = useMutation({
-    mutationFn: (id: number) =>
-      staffApi(`/admin/notice-sources/${id}`, "PUT", {
-        permission_status: "approved",
-      }),
+  const updateMutation = useMutation({
+    mutationFn: ({
+      id,
+      body,
+    }: {
+      id: number;
+      body: Partial<Pick<NoticeSource, "is_active" | "permission_status" | "robots_status">>;
+    }) => staffApi(`/admin/notice-sources/${id}`, "PUT", body),
     onSuccess: async () => {
+      setTestResult("Source eligibility updated and audited.");
       await client.invalidateQueries({ queryKey: ["admin", "notice-sources"] });
     },
   });
@@ -526,13 +534,98 @@ export function NoticeSourcesPanel() {
                         {src.source_type} / {src.fetch_method}
                       </td>
                       <td>
-                        {src.permission_status} · robots: {src.robots_status}
+                        <div style={{ display: "flex", flexDirection: "column", gap: "4px", fontSize: "0.8rem" }}>
+                          <label style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                            <span>Permission:</span>
+                            <select
+                              aria-label={`Permission status for ${src.name}`}
+                              value={src.permission_status}
+                              onChange={(e) =>
+                                updateMutation.mutate({
+                                  id: src.id,
+                                  body: { permission_status: e.target.value },
+                                })
+                              }
+                            >
+                              <option value="pending">pending</option>
+                              <option value="approved">approved</option>
+                              <option value="denied">denied</option>
+                            </select>
+                          </label>
+                          <label style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                            <span>Robots:</span>
+                            <select
+                              aria-label={`Robots status for ${src.name}`}
+                              value={src.robots_status}
+                              onChange={(e) =>
+                                updateMutation.mutate({
+                                  id: src.id,
+                                  body: { robots_status: e.target.value },
+                                })
+                              }
+                            >
+                              <option value="unknown">unknown</option>
+                              <option value="allowed">allowed</option>
+                              <option value="disallowed">disallowed</option>
+                            </select>
+                          </label>
+                        </div>
                       </td>
-                      <td>{src.is_active ? "Active" : "Disabled"}</td>
                       <td>
-                        {src.last_success_at
-                          ? new Date(src.last_success_at).toLocaleString()
-                          : "Never"}
+                        {src.is_active ? "Active" : "Disabled"}
+                        <div
+                          style={{
+                            marginTop: "4px",
+                            fontSize: "0.75rem",
+                            fontWeight: 600,
+                            color:
+                              src.is_active &&
+                              src.permission_status === "approved" &&
+                              src.robots_status === "allowed"
+                                ? "#15803d"
+                                : "#b45309",
+                          }}
+                        >
+                          {src.is_active &&
+                          src.permission_status === "approved" &&
+                          src.robots_status === "allowed"
+                            ? "Eligible for fetch"
+                            : `Blocked: ${[
+                                !src.is_active && "inactive",
+                                src.permission_status !== "approved" &&
+                                  `permission ${src.permission_status}`,
+                                src.robots_status !== "allowed" &&
+                                  `robots ${src.robots_status}`,
+                              ]
+                                .filter(Boolean)
+                                .join(", ")}`}
+                        </div>
+                      </td>
+                      <td>
+                        <div>
+                          <small>
+                            <strong>Last attempted:</strong>{" "}
+                            {src.last_fetched_at &&
+                            !Number.isNaN(new Date(src.last_fetched_at).getTime())
+                              ? new Date(src.last_fetched_at).toLocaleString()
+                              : "Never"}
+                          </small>
+                        </div>
+                        <div>
+                          <small>
+                            <strong>Last success:</strong>{" "}
+                            {src.last_success_at &&
+                            !Number.isNaN(new Date(src.last_success_at).getTime())
+                              ? new Date(src.last_success_at).toLocaleString()
+                              : "Never"}
+                          </small>
+                        </div>
+                        <div>
+                          <small>
+                            <strong>Failed fetches (all time):</strong>{" "}
+                            {src.failed_fetches_count ?? 0}
+                          </small>
+                        </div>
                         {src.last_error && (
                           <div className="admin-error">{src.last_error}</div>
                         )}
@@ -550,17 +643,6 @@ export function NoticeSourcesPanel() {
                         >
                           {src.is_active ? "Disable" : "Enable"}
                         </button>{" "}
-                        {src.permission_status !== "approved" && (
-                          <>
-                            <button
-                              type="button"
-                              className="secondary"
-                              onClick={() => approveMutation.mutate(src.id)}
-                            >
-                              Approve
-                            </button>{" "}
-                          </>
-                        )}
                         <button
                           type="button"
                           className="secondary"
@@ -746,6 +828,33 @@ export function NoticeVerificationPanel() {
       {selected && (
         <div className="feedback" role="region" aria-label="Verify notice">
           <h3>Verify: {selected.title}</h3>
+          {selected.verification_status === "verified" && (
+            <p>
+              <strong>Verified at:</strong>{" "}
+              {selected.verified_at &&
+              !Number.isNaN(new Date(selected.verified_at).getTime())
+                ? new Date(selected.verified_at).toLocaleString()
+                : "Not recorded"}{" "}
+              &middot; <strong>Verified by:</strong>{" "}
+              {selected.verifier?.name ?? "Not available"}
+            </p>
+          )}
+          <p>
+            <strong>Discovered:</strong>{" "}
+            {selected.discovered_at &&
+            !Number.isNaN(new Date(selected.discovered_at).getTime())
+              ? new Date(selected.discovered_at).toLocaleString()
+              : "Not recorded"}{" "}
+            &middot; <strong>Last seen on source:</strong>{" "}
+            {selected.verification_evidence?.last_seen_at &&
+            !Number.isNaN(
+              new Date(selected.verification_evidence.last_seen_at).getTime(),
+            )
+              ? new Date(
+                  selected.verification_evidence.last_seen_at,
+                ).toLocaleString()
+              : "Not recorded"}
+          </p>
           <p>
             <strong>Discovery URL:</strong>{" "}
             <a
@@ -756,6 +865,13 @@ export function NoticeVerificationPanel() {
               {selected.discovery_url}
             </a>
           </p>
+          {selected.verification_evidence?.is_expired === true && (
+            <p className="admin-error" role="status">
+              <span className="status-badge status-failed">Expired</span> This
+              notice&apos;s closing date has passed according to extracted PDF
+              evidence.
+            </p>
+          )}
           {selected.missing_fields && selected.missing_fields.length > 0 && (
             <p className="admin-error">
               Missing fields: {selected.missing_fields.join(", ")}
@@ -867,7 +983,17 @@ export function NoticeVerificationPanel() {
                   </td>
                   <td>{item.category}</td>
                   <td>{item.source?.name ?? "—"}</td>
-                  <td>{item.verification_status}</td>
+                  <td>
+                    {item.verification_status}
+                    {item.verification_evidence?.is_expired === true && (
+                      <>
+                        {" "}
+                        <span className="status-badge status-failed">
+                          Expired
+                        </span>
+                      </>
+                    )}
+                  </td>
                   <td>{item.content ? `${item.content.status} (#${item.content.id})` : "Not imported"}</td>
                   <td>
                     <button

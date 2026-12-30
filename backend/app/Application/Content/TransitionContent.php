@@ -40,6 +40,11 @@ class TransitionContent
                         'verification' => 'Discovered notices must be officially verified by an admin before approval or publication.',
                     ]);
                 }
+                if ($discovered && in_array($action, ['publish', 'schedule'], true) && (($discovered->verification_evidence['is_expired'] ?? false) === true)) {
+                    throw ValidationException::withMessages([
+                        'verification' => 'This discovered notice is expired and cannot be published or scheduled.',
+                    ]);
+                }
             }
             if (in_array($action, ['publish', 'schedule']) && (! $content->reviewer_id || ! $content->verified_at || ($content->expires_at && $content->expires_at <= now()))) {
                 throw ValidationException::withMessages(['action' => 'Content requires an independent review and a future expiry.']);

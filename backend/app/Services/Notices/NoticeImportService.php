@@ -28,7 +28,8 @@ class NoticeImportService
             }
 
             $sourceUrl = $notice->official_url ?: $notice->discovery_url;
-            $body = $notice->summary ?: 'Draft imported for manual verification. Review the official notification before publishing.';
+            $body = $this->buildBody($notice);
+            $details = $this->mapDetails($notice);
 
             $content = Content::create([
                 'type' => $notice->category,
@@ -44,15 +45,7 @@ class NoticeImportService
                 'author_id' => $actorId,
                 'verified_at' => null,
                 'published_at' => null,
-                'details' => array_filter([
-                    'advertisement_number' => $notice->advertisement_number,
-                    'total_vacancies' => $notice->total_vacancies,
-                    'qualification' => $notice->qualification,
-                    'age_limit' => $notice->age_limit,
-                    'application_fee' => $notice->application_fee,
-                    'selection_process' => $notice->selection_process,
-                    'official_pdf_url' => $notice->official_pdf_url,
-                ]),
+                'details' => $details,
             ]);
 
             $notice->update(['content_id' => $content->id]);
@@ -69,5 +62,47 @@ class NoticeImportService
 
             return $content;
         });
+    }
+
+    /**
+     * Map DiscoveredNotice fields strictly to CMS-supported details keys.
+     *
+     * @return array<string, string>
+     */
+    public function mapDetails(DiscoveredNotice $notice): array
+    {
+        $eligibilityParts = array_filter([
+            $notice->qualification ? 'Qualification: '.$notice->qualification : null,
+            $notice->age_limit ? 'Age limit: '.$notice->age_limit : null,
+        ]);
+
+        $dateParts = array_filter([
+            $notice->application_start_date ? 'Application start: '.$notice->application_start_date->toDateString() : null,
+            $notice->application_closing_date ? 'Application closing: '.$notice->application_closing_date->toDateString() : null,
+        ]);
+
+        return array_filter([
+            'vacancies' => $notice->total_vacancies ?: null,
+            'eligibility' => $eligibilityParts ? implode("\n", $eligibilityParts) : null,
+            'fees' => $notice->application_fee ?: null,
+            'important_dates' => $dateParts ? implode("\n", $dateParts) : null,
+            'application_process' => $notice->important_instructions ?: null,
+            'exam_details' => $notice->selection_process ?: null,
+        ], fn (?string $value) => $value !== null && trim($value) !== '');
+    }
+
+    private function buildBody(DiscoveredNotice $notice): string
+    {
+        $parts = [
+            $notice->summary ?: 'Draft imported for manual verification. Review the official notification before publishing.',
+        ];
+        if ($notice->advertisement_number) {
+            $parts[] = 'Advertisement No: '.$notice->advertisement_number;
+        }
+        if ($notice->official_pdf_url) {
+            $parts[] = 'Official PDF: '.$notice->official_pdf_url;
+        }
+
+        return implode("\n\n", $parts);
     }
 }

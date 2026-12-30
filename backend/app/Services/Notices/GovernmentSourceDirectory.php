@@ -31,7 +31,7 @@ class GovernmentSourceDirectory
             $this->entry('RRB Apply Portal', 'https://www.rrbapply.gov.in/', 'Railways', 'jobs', ['jobs']),
 
             // NTA & Education / Admissions
-            $this->entry('NTA — National Testing Agency', 'https://nta.ac.in/', 'Education', 'admissions', ['admissions', 'results', 'admit-cards', 'answer-keys', 'syllabus']),
+            $this->entry('NTA — National Testing Agency', 'https://www.nta.gov.in/notices/', 'Education', 'admissions', ['admissions', 'results', 'admit-cards', 'answer-keys', 'syllabus']),
             $this->entry('UGC — University Grants Commission', 'https://www.ugc.gov.in/', 'Education', 'admissions', ['admissions', 'scholarships']),
             $this->entry('AICTE — All India Council for Technical Education', 'https://www.aicte-india.org/', 'Education', 'scholarships', ['admissions', 'scholarships']),
 

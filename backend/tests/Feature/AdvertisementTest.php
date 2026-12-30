@@ -175,4 +175,64 @@ class AdvertisementTest extends TestCase
         $this->artisan('advertisements:recover-stalled')->assertSuccessful();
         $this->getJson('/api/v1/admin/advertisements/'.$id)->assertJsonPath('data.status', 'queued');
     }
+
+    public function test_check_url_detects_duplicates_normalizes_and_enforces_ownership(): void
+    {
+        $owner = $this->user('author');
+        $other = $this->user('author');
+        $admin = $this->user('administrator');
+
+        $import = AdvertisementImport::create([
+            'user_id' => $owner->id,
+            'filename' => 'upsc-2026.pdf',
+            'path' => 'advertisements/upsc-2026.pdf',
+            'mime' => 'application/pdf',
+            'size' => 1024,
+            'sha256' => hash('sha256', 'check-url-test'),
+            'source_url' => 'https://upsc.gov.in/notices/cse?year=2026',
+            'status' => 'ready',
+        ]);
+
+        // Exact match.
+        $this->actingAs($owner)
+            ->getJson('/api/v1/admin/advertisements/check-url?url='.urlencode('https://upsc.gov.in/notices/cse?year=2026'))
+            ->assertOk()
+            ->assertJsonPath('data.id', $import->id);
+
+        // Fragment stripped & host lowercased.
+        $this->actingAs($owner)
+            ->getJson('/api/v1/admin/advertisements/check-url?url='.urlencode('https://UPSC.GOV.IN/notices/cse?year=2026#section-1'))
+            ->assertOk()
+            ->assertJsonPath('data.id', $import->id);
+
+        // Different query parameter does not match.
+        $this->actingAs($owner)
+            ->getJson('/api/v1/admin/advertisements/check-url?url='.urlencode('https://upsc.gov.in/notices/cse?year=2025'))
+            ->assertOk()
+            ->assertJsonPath('data', null);
+
+        // Unknown URL returns null.
+        $this->actingAs($owner)
+            ->getJson('/api/v1/admin/advertisements/check-url?url='.urlencode('https://ssc.gov.in/other'))
+            ->assertOk()
+            ->assertJsonPath('data', null);
+
+        // Another author without media.manage cannot see owner's import.
+        $this->actingAs($other)
+            ->getJson('/api/v1/admin/advertisements/check-url?url='.urlencode('https://upsc.gov.in/notices/cse?year=2026'))
+            ->assertOk()
+            ->assertJsonPath('data', null);
+
+        // Administrator with media.manage can see it.
+        $this->actingAs($admin)
+            ->getJson('/api/v1/admin/advertisements/check-url?url='.urlencode('https://upsc.gov.in/notices/cse?year=2026'))
+            ->assertOk()
+            ->assertJsonPath('data.id', $import->id);
+
+        // Unauthorized member rejected.
+        $member = $this->user('user');
+        $this->actingAs($member)
+            ->getJson('/api/v1/admin/advertisements/check-url?url='.urlencode('https://upsc.gov.in/notices/cse?year=2026'))
+            ->assertForbidden();
+    }
 }
