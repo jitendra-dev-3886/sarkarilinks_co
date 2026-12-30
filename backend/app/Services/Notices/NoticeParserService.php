@@ -10,17 +10,14 @@ class NoticeParserService
     ];
 
     /**
-     * @param  array<string, mixed>|null  $config
      * @return list<array<string, mixed>>
      */
-    public function parse(string $body, string $method, ?string $defaultCategory = 'jobs', ?string $defaultOrg = null, ?string $baseUrl = null, ?array $config = null): array
+    public function parse(string $body, string $method, ?string $defaultCategory = 'jobs', ?string $defaultOrg = null, ?string $baseUrl = null): array
     {
         return match ($method) {
             'rss' => $this->parseRss($body, $defaultCategory, $defaultOrg),
             'api' => $this->parseJson($body, $defaultCategory, $defaultOrg),
-            'html' => ($config['parser'] ?? null) === 'nta_notices'
-                ? $this->parseNtaNotices($body, $defaultCategory, $defaultOrg, $baseUrl)
-                : $this->parseHtml($body, $defaultCategory, $defaultOrg, $baseUrl),
+            'html' => $this->parseHtml($body, $defaultCategory, $defaultOrg, $baseUrl),
             default => [],
         };
     }
@@ -203,86 +200,6 @@ class NoticeParserService
         $dir = isset($parts['path']) ? rtrim(dirname($parts['path']), '/') : '';
 
         return $origin.($dir === '' || $dir === '.' ? '' : $dir).'/'.ltrim($href, './');
-    }
-
-    /**
-     * Source-specific parser for NTA (`https://www.nta.gov.in/notices/`) using `li.nta-notice`.
-     * Never fabricates closing dates, vacancies, or application URLs.
-     *
-     * @return list<array<string, mixed>>
-     */
-    public function parseNtaNotices(string $htmlBody, ?string $defaultCategory, ?string $defaultOrg, ?string $baseUrl = 'https://www.nta.gov.in/notices/'): array
-    {
-        $previous = libxml_use_internal_errors(true);
-        $dom = new \DOMDocument;
-        $dom->loadHTML($htmlBody, LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING);
-        libxml_clear_errors();
-        libxml_use_internal_errors($previous);
-
-        $xpath = new \DOMXPath($dom);
-        $nodes = $xpath->query('//li[contains(concat(" ", normalize-space(@class), " "), " nta-notice ")]');
-        if (! $nodes) {
-            return [];
-        }
-
-        $items = [];
-        $seen = [];
-        foreach ($nodes as $li) {
-            $anchor = $xpath->query('.//a[@href]', $li)->item(0);
-            if (! $anchor instanceof \DOMElement) {
-                continue;
-            }
-            $url = $this->resolveUrl(trim($anchor->getAttribute('href')), $baseUrl);
-            if ($url === null || ! str_starts_with(strtolower($url), 'https://')) {
-                continue;
-            }
-            $dedupeKey = strtolower($url);
-            if (isset($seen[$dedupeKey])) {
-                continue;
-            }
-            $seen[$dedupeKey] = true;
-
-            $rawText = trim(preg_replace('/\s+/', ' ', $li->textContent) ?? '');
-            if ($rawText === '') {
-                continue;
-            }
-            $title = mb_substr($rawText, 0, 255);
-            $isPdf = str_ends_with(strtolower((string) parse_url($url, PHP_URL_PATH)), '.pdf');
-            $sourcePublicationDate = $this->parseLeadingNtaDate($rawText);
-
-            $items[] = [
-                'title' => $title,
-                'discovery_url' => $url,
-                'official_pdf_url' => $isPdf ? $url : null,
-                'summary' => mb_substr($rawText, 0, 2000),
-                'organization' => $defaultOrg ?: 'NTA',
-                'category' => $this->classify($title, $defaultCategory ?: 'admissions'),
-                'application_closing_date' => null,
-                'total_vacancies' => null,
-                'verification_evidence' => [
-                    'source_publication_date' => $sourcePublicationDate,
-                ],
-            ];
-        }
-
-        return $items;
-    }
-
-    private function parseLeadingNtaDate(string $text): ?string
-    {
-        if (preg_match('/^\s*(\d{1,2}\s+[A-Za-z]{3,9}\s+\d{4})\b/', $text, $matches) !== 1) {
-            return null;
-        }
-        $normalized = preg_replace('/\s+/', ' ', trim($matches[1])) ?? '';
-        foreach (['j M Y', 'j F Y'] as $format) {
-            $parsed = \DateTimeImmutable::createFromFormat('!'.$format, $normalized);
-            $errors = \DateTimeImmutable::getLastErrors();
-            if ($parsed !== false && ($errors === false || ($errors['warning_count'] === 0 && $errors['error_count'] === 0))) {
-                return $parsed->format('Y-m-d');
-            }
-        }
-
-        return null;
     }
 
     public function classify(string $title, ?string $fallback = 'jobs'): string

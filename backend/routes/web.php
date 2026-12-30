@@ -55,7 +55,6 @@ Route::prefix('api/v1')->middleware([PrivateResponse::class, 'throttle:browser']
         Route::get('/operations', [WorkspaceController::class, 'operations'])->middleware('can:operations.view');
         Route::post('/terms', [WorkspaceController::class, 'saveTerm'])->middleware('can:taxonomy.manage');
         Route::get('/advertisements', [AdvertisementController::class, 'index']);
-        Route::get('/advertisements/check-url', [AdvertisementController::class, 'checkUrl']);
         Route::post('/advertisements', [AdvertisementController::class, 'store'])->middleware('throttle:advertisement-submit');
         Route::get('/advertisements/{advertisement}', [AdvertisementController::class, 'show']);
         Route::get('/advertisements/{advertisement}/download', [AdvertisementController::class, 'download']);

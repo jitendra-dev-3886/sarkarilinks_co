@@ -8,7 +8,6 @@ use App\Services\Notices\NoticeImportService;
 use App\Services\Notices\NoticeUrlGuard;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class DiscoveredNoticeController extends Controller
@@ -32,7 +31,7 @@ class DiscoveredNoticeController extends Controller
 
     public function index(Request $request)
     {
-        $query = DiscoveredNotice::with(['source:id,name,source_type', 'content:id,slug,status', 'verifier:id,name'])->latest('discovered_at');
+        $query = DiscoveredNotice::with(['source:id,name,source_type', 'content:id,slug,status'])->latest('discovered_at');
         if ($status = $request->query('verification_status')) {
             $query->where('verification_status', $status);
         }
@@ -71,7 +70,7 @@ class DiscoveredNoticeController extends Controller
         ]);
 
         DB::table('audit_logs')->insert([
-            'id' => (string) Str::ulid(),
+            'id' => (string) \Illuminate\Support\Str::ulid(),
             'actor_id' => $request->user()->id,
             'action' => 'discovered_notice.verification_updated',
             'target_type' => 'discovered_notice',

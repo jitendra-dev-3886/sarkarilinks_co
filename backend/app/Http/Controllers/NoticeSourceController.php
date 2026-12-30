@@ -15,11 +15,7 @@ class NoticeSourceController extends Controller
 {
     public function index()
     {
-        return [
-            'data' => NoticeSource::withCount([
-                'fetchLogs as failed_fetches_count' => fn ($query) => $query->where('status', 'failed'),
-            ])->orderBy('priority')->orderBy('name')->get(),
-        ];
+        return ['data' => NoticeSource::orderBy('priority')->orderBy('name')->get()];
     }
 
     public function store(Request $request, NoticeUrlGuard $urlGuard)

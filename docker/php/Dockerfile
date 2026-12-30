@@ -49,13 +49,3 @@ USER www-data
 RUN php artisan package:discover --ansi
 EXPOSE 9000
 CMD ["php-fpm", "-F"]
-
-FROM runtime AS test
-USER root
-RUN apt-get update && apt-get install -y --no-install-recommends libsqlite3-dev \
-    && docker-php-ext-install pdo_sqlite \
-    && rm -rf /var/lib/apt/lists/* \
-    && composer install --no-scripts --prefer-dist --no-interaction \
-    && chown -R www-data:www-data vendor storage bootstrap/cache
-USER www-data
-CMD ["php", "artisan", "test"]

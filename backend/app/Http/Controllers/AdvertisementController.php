@@ -27,47 +27,6 @@ class AdvertisementController extends Controller
             ->select('id', 'user_id', 'content_id', 'filename', 'mime', 'size', 'status', 'error', 'created_at', 'updated_at')->latest('id')->paginate(15);
     }
 
-    public function checkUrl(Request $request)
-    {
-        abort_unless($request->user()->hasPermission('media.upload') || $request->user()->hasPermission('media.manage'), 403);
-        $raw = trim((string) $request->query('url', ''));
-        if ($raw === '' || strlen($raw) > 2048) {
-            return ['data' => null];
-        }
-        $normalized = $this->normalizeSourceUrl($raw);
-        if ($normalized === null) {
-            return ['data' => null];
-        }
-        $candidates = AdvertisementImport::query()
-            ->when(! $request->user()->hasPermission('media.manage'), fn ($q) => $q->where('user_id', $request->user()->id))
-            ->select('id', 'filename', 'status', 'content_id', 'source_url', 'created_at')
-            ->latest('id')
-            ->limit(200)
-            ->get();
-
-        $match = $candidates->first(fn (AdvertisementImport $row) => $this->normalizeSourceUrl((string) $row->source_url) === $normalized);
-
-        return ['data' => $match ? $match->only(['id', 'filename', 'status', 'content_id', 'created_at']) : null];
-    }
-
-    private function normalizeSourceUrl(string $raw): ?string
-    {
-        $parts = parse_url(trim($raw));
-        if (! is_array($parts) || empty($parts['scheme']) || empty($parts['host'])) {
-            return null;
-        }
-        $scheme = strtolower($parts['scheme']);
-        if (! in_array($scheme, ['http', 'https'], true)) {
-            return null;
-        }
-        $host = strtolower($parts['host']);
-        $port = isset($parts['port']) ? ':'.$parts['port'] : '';
-        $path = $parts['path'] ?? '';
-        $query = isset($parts['query']) && $parts['query'] !== '' ? '?'.$parts['query'] : '';
-
-        return $scheme.'://'.$host.$port.$path.$query;
-    }
-
     public function store(Request $request)
     {
         Gate::authorize('media.upload');

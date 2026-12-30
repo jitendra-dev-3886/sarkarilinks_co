@@ -1,5 +1,5 @@
 import ChoiceSwitch from "../../components/ChoiceSwitch";
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "react-router-dom";
 import { staffApi, type StaffUser } from "../../api/session";
@@ -285,30 +285,6 @@ function ContentWorkspace({ user }: { user: StaffUser }) {
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(1);
   const [editing, setEditing] = useState<RecordItem | "new" | null>(null);
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const contentId = params.get("content_id");
-    if (!contentId || !/^\d+$/.test(contentId)) return;
-    let active = true;
-    staffApi<{ data: RecordItem }>(`/admin/content/${encodeURIComponent(contentId)}`)
-      .then((res) => {
-        if (!active) return;
-        setEditing((prev) => prev ?? res.data);
-        params.delete("content_id");
-        const query = params.toString();
-        window.history.replaceState(
-          null,
-          "",
-          `${window.location.pathname}${query ? `?${query}` : ""}`,
-        );
-      })
-      .catch(() => {
-        // Ignore missing/unauthorized deep-links cleanly without disrupting the Content tab.
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
   const [actionTarget, setActionTarget] = useState<{
     item: RecordItem;
     action: string;

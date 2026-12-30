@@ -18,7 +18,7 @@ class NoticeDeduplicationService
     {
         $key = $advertisementNumber
             ? 'adv:'.strtolower(trim($advertisementNumber))
-            : 'url:'.$normalizedUrl;
+            : 'url:'.$normalizedUrl.'|'.$normalizedTitle;
 
         return hash('sha256', $key);
     }

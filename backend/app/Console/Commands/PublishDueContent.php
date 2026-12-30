@@ -29,7 +29,7 @@ class PublishDueContent extends Command
                     } elseif ($content->status->value === 'scheduled' && $content->published_at && $content->published_at <= now()
                         && $content->verified_at && $content->reviewer_id && $content->reviewer_id !== $content->author_id) {
                         $discovered = DiscoveredNotice::where('content_id', $content->id)->first();
-                        if ($discovered && (! $discovered->isOfficiallyVerified() || $discovered->verified_by === null || (($discovered->verification_evidence['is_expired'] ?? false) === true))) {
+                        if ($discovered && (! $discovered->isOfficiallyVerified() || $discovered->verified_by === null)) {
                             return;
                         }
                         $content->status = 'published';
